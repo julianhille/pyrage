@@ -5,7 +5,7 @@ use std::str::FromStr;
 
 use pyo3::{prelude::*, types::PyType};
 
-use crate::RecipientError;
+use crate::{warn_deprecated, RecipientError};
 
 #[pyclass(from_py_object, module = "pyrage.tag")]
 #[derive(Clone)]
@@ -14,7 +14,11 @@ pub(crate) struct Recipient(pub(crate) age::tag::Recipient);
 #[pymethods]
 impl Recipient {
     #[classmethod]
-    fn from_str(_cls: &Bound<'_, PyType>, v: &str) -> PyResult<Self> {
+    fn from_str(cls: &Bound<'_, PyType>, v: &str) -> PyResult<Self> {
+        warn_deprecated(
+            cls.py(),
+            c"pyrage.tag.Recipient is not safe against future cryptographically-relevant quantum computers. Use pyrage.tagpq.Recipient for new tagged recipients; keep existing recipients for compatibility.",
+        )?;
         age::tag::Recipient::from_str(v)
             .map(Self)
             .map_err(RecipientError::new_err)

@@ -49,6 +49,13 @@ ident.to_public()
 str(ident)
 ```
 
+> [!NOTE]
+> Mirroring age 0.13, the classic (non-post-quantum) APIs emit a
+> `DeprecationWarning`: `x25519.Identity.generate`, `x25519.Identity.to_public`,
+> `x25519.Recipient.from_str`, `ssh.Recipient.from_str` (use `pyrage.pq`
+> instead) and `tag.Recipient.from_str` (use `pyrage.tagpq` instead). They keep
+> working; loading existing x25519/SSH identities to decrypt does not warn.
+
 ### Identity-based encryption and decryption
 
 ```python

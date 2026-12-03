@@ -11,7 +11,7 @@ use age::{
 use age_core::format::{FileKey, Stanza};
 use pyo3::{
     create_exception,
-    exceptions::{PyException, PyTypeError},
+    exceptions::{PyDeprecationWarning, PyException, PyTypeError},
     prelude::*,
     py_run,
     types::PyBytes,
@@ -31,6 +31,11 @@ mod x25519;
 // where appropriate.
 create_exception!(pyrage, RecipientError, PyException);
 create_exception!(pyrage, IdentityError, PyException);
+
+// Mirrors age 0.13's `#[deprecated]` on the classic (non-PQ) types as a Python warning.
+pub(crate) fn warn_deprecated(py: Python<'_>, message: &std::ffi::CStr) -> PyResult<()> {
+    PyErr::warn(py, &py.get_type::<PyDeprecationWarning>(), message, 1)
+}
 
 // This is a wrapper trait for age's `Recipient`, providing trait downcasting.
 //

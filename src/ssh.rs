@@ -5,7 +5,7 @@ use std::str::FromStr;
 
 use pyo3::{prelude::*, types::PyType};
 
-use crate::{IdentityError, RecipientError};
+use crate::{warn_deprecated, IdentityError, RecipientError};
 
 #[pyclass(from_py_object, module = "pyrage.ssh")]
 #[derive(Clone)]
@@ -14,7 +14,11 @@ pub(crate) struct Recipient(pub(crate) age::ssh::Recipient);
 #[pymethods]
 impl Recipient {
     #[classmethod]
-    fn from_str(_cls: &Bound<'_, PyType>, v: &str) -> PyResult<Self> {
+    fn from_str(cls: &Bound<'_, PyType>, v: &str) -> PyResult<Self> {
+        warn_deprecated(
+            cls.py(),
+            c"pyrage.ssh.Recipient is not safe against future cryptographically-relevant quantum computers. Use pyrage.pq.Recipient for new encryption; keep existing recipients for compatibility.",
+        )?;
         let recipient = age::ssh::Recipient::from_str(v)
             .map_err(|e| RecipientError::new_err(format!("invalid public key: {:?}", e)))?;
 

@@ -6,7 +6,9 @@ use std::str::FromStr;
 use age::secrecy::ExposeSecret;
 use pyo3::{prelude::*, types::PyType};
 
-use crate::{IdentityError, RecipientError};
+use crate::{warn_deprecated, IdentityError, RecipientError};
+
+const RECIPIENT_DEPRECATED: &std::ffi::CStr = c"pyrage.x25519.Recipient is not safe against future cryptographically-relevant quantum computers. Use pyrage.pq.Recipient for new recipients; keep existing recipients for compatibility.";
 
 #[pyclass(from_py_object, module = "pyrage.x25519")]
 #[derive(Clone)]
@@ -15,7 +17,8 @@ pub(crate) struct Recipient(pub(crate) age::x25519::Recipient);
 #[pymethods]
 impl Recipient {
     #[classmethod]
-    fn from_str(_cls: &Bound<'_, PyType>, v: &str) -> PyResult<Self> {
+    fn from_str(cls: &Bound<'_, PyType>, v: &str) -> PyResult<Self> {
+        warn_deprecated(cls.py(), RECIPIENT_DEPRECATED)?;
         age::x25519::Recipient::from_str(v)
             .map(Self)
             .map_err(RecipientError::new_err)
@@ -33,8 +36,9 @@ pub(crate) struct Identity(pub(crate) age::x25519::Identity);
 #[pymethods]
 impl Identity {
     #[classmethod]
-    fn generate(_cls: &Bound<'_, PyType>) -> Self {
-        Self(age::x25519::Identity::generate())
+    fn generate(cls: &Bound<'_, PyType>) -> PyResult<Self> {
+        warn_deprecated(cls.py(), c"pyrage.x25519.Identity.generate is not safe against future cryptographically-relevant quantum computers. Use pyrage.pq.Identity.generate instead.")?;
+        Ok(Self(age::x25519::Identity::generate()))
     }
 
     #[classmethod]
@@ -45,8 +49,9 @@ impl Identity {
         Ok(Self(identity))
     }
 
-    fn to_public(&self) -> Recipient {
-        Recipient(self.0.to_public())
+    fn to_public(&self, py: Python<'_>) -> PyResult<Recipient> {
+        warn_deprecated(py, RECIPIENT_DEPRECATED)?;
+        Ok(Recipient(self.0.to_public()))
     }
 
     fn __str__(&self) -> String {

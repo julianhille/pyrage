@@ -27,3 +27,7 @@ pyrage-stubs = { path = "pyrage-stubs", editable = true }
 
 [tool.ty.environment]
 extra-paths = ["pyrage-stubs"]
+
+[tool.ty.rules]
+# The tests deliberately exercise the classic APIs that age 0.13 deprecates.
+deprecated = "ignore"
