@@ -32,12 +32,15 @@ See the [development instructions](#development) below for manual installations.
 
 ## Usage
 
-### Identity generation (x25519 only)
+### Identity generation (x25519 and post-quantum)
 
 ```python
-from pyrage import x25519
+from pyrage import pq, x25519
 
 ident = x25519.Identity.generate()
+
+# or a post-quantum hybrid (ML-KEM-768 + X25519) identity
+pq_ident = pq.Identity.generate()
 
 # returns the public key
 ident.to_public()
