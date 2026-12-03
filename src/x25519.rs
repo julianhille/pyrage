@@ -1,3 +1,6 @@
+// Classic (non-PQ) types are deprecated in age 0.13 but kept for compatibility.
+#![allow(deprecated)]
+
 use std::str::FromStr;
 
 use age::secrecy::ExposeSecret;

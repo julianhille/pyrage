@@ -121,6 +121,17 @@ class TestPyrage(unittest.TestCase):
         self.assertNotEqual(encrypted, b"test")
 
     @parameterized.expand([(False,), (True,)])
+    def test_pq_roundtrip(self, armored):
+        identity = pyrage.pq.Identity.generate()
+        recipients = [
+            identity.to_public(),
+            pyrage.tagpq.Recipient.from_str(age_recipient("tagpq")),
+        ]
+
+        encrypted = pyrage.encrypt(b"test", recipients, armored=armored)
+        self.assertEqual(b"test", pyrage.decrypt(encrypted, [identity]))
+
+    @parameterized.expand([(False,), (True,)])
     def test_roundtrip_matrix(self, armored):
         identities = []
         recipients = []
